@@ -1,341 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cookie Clicker - Clean Standalone</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-    body {
-      background: #1a2634;
-      color: #ffffff;
-      font-family: Tahoma, Arial, sans-serif;
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
-    }
-    #leftPanel {
-      width: 35%;
-      background: radial-gradient(circle at center, #2c3e50 0%, #16222a 100%);
-      border-right: 4px solid #875526;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 20px;
-    }
-    #cookieCountDisplay {
-      background: rgba(0, 0, 0, 0.55);
-      width: 100%;
-      text-align: center;
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 30px;
-      border: 1px solid #ece2b6;
-    }
-    #cookieCount {
-      font-size: 28px;
-      font-weight: bold;
-      color: #fff;
-    }
-    #cpsDisplay {
-      font-size: 14px;
-      color: #ccc;
-      margin-top: 4px;
-    }
-    #bigCookie {
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #d69e66, #a86b32 70%, #734218 100%);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6), inset 0 -6px 12px rgba(0,0,0,0.4);
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.05s ease;
-    }
-    #bigCookie:active {
-      transform: scale(0.94);
-    }
-    .chip {
-      position: absolute;
-      background: #3b200d;
-      border-radius: 50%;
-    }
-    #middlePanel {
-      width: 35%;
-      background: #111822;
-      border-right: 4px solid #875526;
-      padding: 20px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-    #rightPanel {
-      width: 30%;
-      background: #1c1613;
-      padding: 15px;
-      overflow-y: auto;
-    }
-    h2 {
-      text-align: center;
-      color: #ece2b6;
-      border-bottom: 2px solid #875526;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-      font-size: 20px;
-    }
-    .building {
-      background: #2b211c;
-      border: 2px solid #5c3a21;
-      border-radius: 6px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .building:hover:not(.disabled) {
-      background: #3d2f28;
-      border-color: #ece2b6;
-    }
-    .building.disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .bInfo h3 {
-      font-size: 16px;
-      color: #fff;
-    }
-    .bInfo p {
-      font-size: 12px;
-      color: #6f6;
-      margin-top: 2px;
-    }
-    .bCount {
-      font-size: 26px;
-      font-weight: bold;
-      color: rgba(255,255,255,0.25);
-    }
-    .goldenCookie {
-      position: fixed;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fff799, #ffd700 60%, #b8860b 100%);
-      box-shadow: 0 0 20px #ffd700;
-      cursor: pointer;
-      z-index: 1000;
-      animation: pulse 1s infinite alternate;
-    }
-    @keyframes pulse {
-      from { transform: scale(0.95); }
-      to { transform: scale(1.08); }
-    }
-    .floatingText {
-      position: fixed;
-      pointer-events: none;
-      font-weight: bold;
-      font-size: 18px;
-      color: #fff;
-      text-shadow: 1px 1px 2px #000;
-      animation: floatUp 0.9s ease-out forwards;
-      z-index: 999;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-45px); }
-    }
-    .card {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid #875526;
-      border-radius: 6px;
-      padding: 12px;
-    }
-    .card h3 {
-      color: #ece2b6;
-      margin-bottom: 8px;
-      font-size: 16px;
-    }
-    button.acBtn {
-      width: 100%;
-      padding: 8px;
-      margin-bottom: 8px;
-      background: #222;
-      color: #fff;
-      border: 1px solid #875526;
-      border-radius: 4px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    button.acBtn.active {
-      background: #1b5e20;
-      border-color: #6f6;
-    }
-    input[type="range"] {
-      width: 100%;
-      margin-top: 4px;
-      cursor: pointer;
-    }
-    #statusBanner {
-      background: #2e7d32;
-      color: #fff;
-      padding: 8px;
-      border-radius: 4px;
-      text-align: center;
-      font-size: 13px;
-      display: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<title>Cookie Clicker Clean</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:sans-serif}
+  body{background:#1a2634;color:#fff;display:flex;height:100vh;overflow:hidden}
+  .col{padding:20px;overflow-y:auto;border-right:3px solid #875526}
+  #left{width:35%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#16222a}
+  #mid{width:35%;background:#111822;display:flex;flex-direction:column;gap:12px}
+  #right{width:30%;background:#1c1613;border:none}
+  #stats{background:rgba(0,0,0,.6);padding:12px;border-radius:8px;text-align:center;width:100%;margin-bottom:25px;border:1px solid #ece2b6}
+  #cookie{width:200px;height:200px;border-radius:50%;background:radial-gradient(#d69e66,#734218);box-shadow:0 8px 20px #000;cursor:pointer;transition:.05s}
+  #cookie:active{transform:scale(.93)}
+  .box{background:rgba(0,0,0,.4);border:1px solid #875526;border-radius:6px;padding:12px}
+  h2,h3{color:#ece2b6;margin-bottom:8px}
+  button{width:100%;padding:8px;margin-bottom:6px;background:#222;color:#fff;border:1px solid #875526;border-radius:4px;cursor:pointer;font-weight:bold}
+  button.on{background:#1b5e20;border-color:#6f6}
+  .item{background:#2b211c;border:1px solid #5c3a21;padding:10px;margin-bottom:8px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .item.off{opacity:.4;cursor:not-allowed}
+  .gold{position:fixed;width:55px;height:55px;border-radius:50%;background:gold;box-shadow:0 0 15px gold;cursor:pointer;z-index:99}
+</style>
 </head>
 <body>
-
-  <div id="leftPanel">
-    <div id="cookieCountDisplay">
-      <div id="cookieCount">0 cookies</div>
-      <div id="cpsDisplay">per second: 0.0</div>
-    </div>
-    <div id="bigCookie" title="Click me!">
-      <div class="chip" style="width:22px;height:22px;top:40px;left:55px;"></div>
-      <div class="chip" style="width:28px;height:28px;top:85px;left:135px;"></div>
-      <div class="chip" style="width:18px;height:18px;top:145px;left:65px;"></div>
-      <div class="chip" style="width:24px;height:24px;top:130px;left:130px;"></div>
-      <div class="chip" style="width:20px;height:20px;top:50px;left:120px;"></div>
-      <div class="chip" style="width:16px;height:16px;top:105px;left:45px;"></div>
-    </div>
+<div id="left" class="col">
+  <div id="stats"><h2 id="cnt">0 cookies</h2><div id="cps">per second: 0.0</div></div>
+  <div id="cookie"></div>
+</div>
+<div id="mid" class="col">
+  <h2>Auto-Clicker Menu</h2>
+  <div class="box">
+    <button id="bClick">Auto-Click Cookie: OFF</button>
+    <label>Speed: <b id="spdTxt">20</b>/sec <input type="range" id="spd" min="1" max="100" value="20" style="width:100%"></label>
+    <button id="bGold" style="margin-top:8px">Auto Golden Cookies: OFF</button>
+    <button id="bBuy">Auto-Buy Cheapest: OFF</button>
   </div>
-
-  <div id="middlePanel">
-    <h2>Bakery Control & Auto-Clicker</h2>
-    <div id="statusBanner"></div>
-
-    <div class="card">
-      <h3>Auto-Clicker Controls</h3>
-      <button id="acToggleCookie" class="acBtn">Big Cookie Auto-Click: OFF</button>
-      <div style="margin-bottom: 10px; font-size: 13px;">
-        <label for="acSpeed">Click Speed: <strong id="acSpeedLabel">20</strong> clicks/sec</label>
-        <input type="range" id="acSpeed" min="1" max="100" value="20">
-      </div>
-      <button id="acToggleGolden" class="acBtn">Auto Golden Cookies: OFF</button>
-      <button id="acToggleAutoBuy" class="acBtn">Auto-Buy Cheapest Building: OFF</button>
-    </div>
-
-    <div class="card">
-      <h3>Save Management (Local Browser Storage)</h3>
-      <p style="font-size: 12px; color: #bbb; margin-bottom: 8px;">100% offline local file—zero external scripts or network connections.</p>
-      <button id="saveBtn" class="acBtn">Manual Save</button>
-      <button id="resetBtn" class="acBtn" style="border-color: #c00; color: #f66;">Reset Progress</button>
-    </div>
+  <div class="box">
+    <h3>Local Save</h3>
+    <button id="bSave">Save Game</button>
+    <button id="bReset" style="color:#f66;border-color:#c00">Reset Progress</button>
   </div>
+</div>
+<div id="right" class="col"><h2>Store</h2><div id="store"></div></div>
+<script>
+let c=0,pwr=1,mult=1,frenzy=0,acOn=0,goldOn=0,buyOn=0,spd=20,tClick,tBuy;
+const blds=[
+  {n:'Cursor',base:15,cps:.1,cnt:0},{n:'Grandma',base:100,cps:1,cnt:0},
+  {n:'Farm',base:1100,cps:8,cnt:0},{n:'Mine',base:12000,cps:47,cnt:0},
+  {n:'Factory',base:130000,cps:260,cnt:0},{n:'Bank',base:1400000,cps:1400,cnt:0}
+];
+const cost=b=>Math.ceil(b.base*Math.pow(1.15,b.cnt));
+const getCps=()=>blds.reduce((s,b)=>s+b.cps*b.cnt,0)*mult;
+const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+'M':Math.floor(n).toLocaleString();
 
-  <div id="rightPanel">
-    <h2>Store</h2>
-    <div id="storeList"></div>
-  </div>
+function clickCookie(){c+=pwr*mult;ui();}
+document.getElementById('cookie').onclick=clickCookie;
 
-  <script>
-    (function() {
-      let cookies = 0;
-      let totalCookies = 0;
-      let clickPower = 1;
-      let frenzyMultiplier = 1;
-      let frenzyTimer = 0;
+function buy(i){
+  let b=blds[i],p=cost(b);
+  if(c>=p){c-=p;b.cnt++;if(!i)pwr=1+Math.floor(b.cnt/10);render();ui();}
+}
 
-      const buildings = [
-        { id: 'cursor', name: 'Cursor', baseCost: 15, cps: 0.1, count: 0 },
-        { id: 'grandma', name: 'Grandma', baseCost: 100, cps: 1, count: 0 },
-        { id: 'farm', name: 'Farm', baseCost: 1100, cps: 8, count: 0 },
-        { id: 'mine', name: 'Mine', baseCost: 12000, cps: 47, count: 0 },
-        { id: 'factory', name: 'Factory', baseCost: 130000, cps: 260, count: 0 },
-        { id: 'bank', name: 'Bank', baseCost: 1400000, cps: 1400, count: 0 },
-        { id: 'temple', name: 'Temple', baseCost: 20000000, cps: 7800, count: 0 },
-        { id: 'wizard', name: 'Wizard Tower', baseCost: 330000000, cps: 44000, count: 0 }
-      ];
+function render(){
+  document.getElementById('store').innerHTML=blds.map((b,i)=>
+    `<div class="item ${c<cost(b)?'off':''}" id="it${i}" onclick="buy(${i})">
+      <div><b>${b.n}</b><br><small style="color:#6f6">Cost: ${fmt(cost(b))} (+${b.cps} CpS)</small></div>
+      <b style="font-size:22px;opacity:.4">${b.cnt}</b>
+    </div>`).join('');
+}
 
-      function formatNum(num) {
-        if (num >= 1e12) return (num / 1e12).toFixed(2) + ' trillion';
-        if (num >= 1e9) return (num / 1e9).toFixed(2) + ' billion';
-        if (num >= 1e6) return (num / 1e6).toFixed(2) + ' million';
-        return Math.floor(num).toLocaleString();
-      }
+function ui(){
+  document.getElementById('cnt').textContent=fmt(c)+' cookies';
+  document.getElementById('cps').textContent=`per second: ${getCps().toFixed(1)}${mult>1?' (x7 FRENZY!)':''}`;
+  blds.forEach((b,i)=>{let e=document.getElementById('it'+i);if(e)e.className='item '+(c<cost(b)?'off':'');});
+}
 
-      function getCost(b) {
-        return Math.ceil(b.baseCost * Math.pow(1.15, b.count));
-      }
+function spawnGold(){
+  let g=document.createElement('div');g.className='gold';
+  g.style.left=Math.random()*(innerWidth-80)+'px';g.style.top=Math.random()*(innerHeight-80)+'px';
+  const pop=()=>{g.remove();if(Math.random()<.5)c+=Math.max(25,getCps()*60);else{mult=7;frenzy=20;}ui();};
+  g.onclick=pop;document.body.appendChild(g);
+  if(goldOn)setTimeout(()=>{if(g.parentNode)pop();},300);
+  else setTimeout(()=>{if(g.parentNode)g.remove();},9000);
+}
 
-      function getTotalCps() {
-        let base = buildings.reduce((sum, b) => sum + (b.cps * b.count), 0);
-        return base * frenzyMultiplier;
-      }
+const setAuto=()=>{clearInterval(tClick);if(acOn)tClick=setInterval(clickCookie,1000/spd);};
+document.getElementById('bClick').onclick=e=>{acOn=!acOn;e.target.textContent='Auto-Click Cookie: '+(acOn?'ON':'OFF');e.target.classList.toggle('on',acOn);setAuto();};
+document.getElementById('spd').oninput=e=>{spd=+e.target.value;document.getElementById('spdTxt').textContent=spd;setAuto();};
+document.getElementById('bGold').onclick=e=>{goldOn=!goldOn;e.target.textContent='Auto Golden Cookies: '+(goldOn?'ON':'OFF');e.target.classList.toggle('on',goldOn);if(goldOn)document.querySelectorAll('.gold').forEach(g=>g.click());};
+document.getElementById('bBuy').onclick=e=>{
+  buyOn=!buyOn;e.target.textContent='Auto-Buy Cheapest: '+(buyOn?'ON':'OFF');e.target.classList.toggle('on',buyOn);
+  clearInterval(tBuy);
+  if(buyOn)tBuy=setInterval(()=>{let idx=blds.reduce((m,b,i,a)=>cost(b)<cost(a[m])?i:m,0);if(c>=cost(blds[idx]))buy(idx);},250);
+};
 
-      function showBanner(msg) {
-        const banner = document.getElementById('statusBanner');
-        banner.textContent = msg;
-        banner.style.display = 'block';
-        setTimeout(() => { banner.style.display = 'none'; }, 3500);
-      }
+const save=()=>localStorage.setItem('ccClean',JSON.stringify({c,pwr,cnt:blds.map(b=>b.cnt)}));
+document.getElementById('bSave').onclick=()=>{save();alert('Saved!');};
+document.getElementById('bReset').onclick=()=>{if(confirm('Reset?')){localStorage.removeItem('ccClean');location.reload();}};
 
-      function spawnFloatingText(x, y, text) {
-        const el = document.createElement('div');
-        el.className = 'floatingText';
-        el.textContent = text;
-        el.style.left = (x - 20) + 'px';
-        el.style.top = (y - 20) + 'px';
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 900);
-      }
+let sv=JSON.parse(localStorage.getItem('ccClean')||'0');
+if(sv){c=sv.c||0;pwr=sv.pwr||1;sv.cnt.forEach((n,i)=>{if(blds[i])blds[i].cnt=n;});}
 
-      function clickBigCookie(x, y) {
-        const gained = clickPower * frenzyMultiplier;
-        cookies += gained;
-        totalCookies += gained;
-        if (x && y) spawnFloatingText(x, y, '+' + formatNum(gained));
-        updateUI();
-      }
-
-      document.getElementById('bigCookie').addEventListener('click', (e) => {
-        clickBigCookie(e.clientX, e.clientY);
-      });
-
-      function buyBuilding(index) {
-        const b = buildings[index];
-        const cost = getCost(b);
-        if (cookies >= cost) {
-          cookies -= cost;
-          b.count++;
-          if (b.id === 'cursor') {
-            clickPower = 1 + Math.floor(b.count / 10);
-          }
-          renderStore();
-          updateUI();
-        }
-      }
-
-      function renderStore() {
-        const storeList = document.getElementById('storeList');
-        storeList.innerHTML = '';
-        buildings.forEach((b, idx) => {
-          const cost = getCost(b);
-          const div = document.createElement('div');
-          div.className = 'building' + (cookies < cost ? ' disabled' : '');
-          div.id = 'b-' + idx;
-          div.innerHTML = `
-            <div class="bInfo">
-              <h3>${b.name}</h3>
-              <p>Cost: ${formatNum(cost)} | +${b.cps} CpS</p>
-            </div>
-            <div class="bCount">${b.count}</div>
-          `;
-          div.addEventListener('click', () => buyBuilding(idx));
-          storeList.appendChild(div);
-        });
-      }
-
+setInterval(()=>{c+=getCps()/10;if(frenzy>0&&(frenzy-=.1)<=0)mult=1;ui();},100);
+setInterval(()=>{if(Math.random()<.15)spawnGold();},15000);
+setInterval(save,15000);
+render();ui();
+</script>
+</body>
+</html>
