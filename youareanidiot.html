@@ -13,16 +13,34 @@
     font-family: "Courier New", Courier, monospace;
   }
 
+  /* Tap-to-Start Overlay (Required by iPad Safari to unlock real MP3 audio) */
+  #start-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    text-align: center;
+    cursor: pointer;
+  }
+  #start-overlay h2 { font-size: 28px; margin-bottom: 10px; }
+  #start-overlay p { color: #aaa; font-size: 15px; }
+
   /* Top Control Bar */
   #controls {
     position: fixed;
     top: 10px; left: 10px; right: 10px;
     z-index: 9999;
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
     align-items: center;
-    background: rgba(30, 30, 30, 0.85);
-    padding: 8px 14px;
+    background: rgba(30, 30, 30, 0.9);
+    padding: 8px 12px;
     border-radius: 8px;
     border: 1px solid #444;
     color: #fff;
@@ -30,11 +48,12 @@
   }
   button {
     background: #fff; color: #000;
-    border: none; padding: 6px 12px;
+    border: none; padding: 6px 10px;
     border-radius: 4px; font-weight: bold;
     cursor: pointer; font-family: inherit;
   }
   button:active { transform: scale(0.96); }
+  #auto-btn { background: #4cd964; color: #000; }
   #mute-btn { background: #ffcc00; }
   #reset-btn { background: #ff4d4d; color: #fff; }
   a.home-link {
@@ -44,7 +63,7 @@
   /* Bouncing Fake Windows */
   .idiot-window {
     position: absolute;
-    width: 280px;
+    width: 270px;
     border: 3px solid #000;
     box-shadow: 6px 6px 0px rgba(0,0,0,0.6);
     background: #fff;
@@ -77,8 +96,8 @@
     transition: background 0.1s, color 0.1s;
   }
   .window-body h1 {
-    font-size: 20px;
-    margin-bottom: 12px;
+    font-size: 19px;
+    margin-bottom: 10px;
     letter-spacing: -0.5px;
   }
   .faces {
@@ -88,41 +107,52 @@
   }
 
   /* Flashing Invert Theme */
-  .inverted .window-body {
-    background: #000;
-    color: #fff;
-  }
-  .inverted {
-    border-color: #fff;
-  }
+  .inverted .window-body { background: #000; color: #fff; }
+  .inverted { border-color: #fff; }
 </style>
 </head>
 <body>
 
+<!-- Tap anywhere once to unlock real MP3 playback on iPad/Chrome -->
+<div id="start-overlay">
+  <h2>⚠️ TAP ANYWHERE TO START ⚠️</h2>
+  <p>(Enables audio & chaos)</p>
+</div>
+
+<!-- Real Audio Track (upload idiot.mp3 to your repo) -->
+<audio id="idiot-audio" src="idiot.mp3" loop preload="auto"></audio>
+
 <div id="controls">
-  <button id="spawn-btn">+ Spawn More</button>
-  <button id="mute-btn">🔊 Sound: OFF (Tap)</button>
+  <button id="auto-btn">Auto-Spawn: ON</button>
+  <button id="mute-btn">🔊 Sound: ON</button>
   <button id="reset-btn">Reset</button>
   <span id="counter">Windows: 1</span>
-  <a class="home-link" href="../index.html">← Home</a>
+  <a class="home-link" href="index.html">← Home</a>
 </div>
 
 <script>
   const windows = [];
-  const MAX_WINDOWS = 25; // Prevents browser crash
+  const MAX_WINDOWS = 30; // Caps total windows so iPad Safari won't crash
   let isInverted = false;
+  let soundOn = true;
+  let autoSpawn = true;
+  let started = false;
+  let useFallbackSynth = false;
+
+  const audioEl = document.getElementById('idiot-audio');
+  const overlay = document.getElementById('start-overlay');
+
+  // Fallback Web Audio Synth in case idiot.mp3 isn't uploaded yet
   let audioCtx = null;
-  let soundOn = false;
   let noteStep = 0;
+  const melody = [392, 392, 440, 392, 523.25, 493.88, 0, 392, 392, 440, 392, 587.33, 523.25, 0];
 
-  // Classic melody frequencies (Hz)
-  const melody = [
-    392.00, 392.00, 440.00, 392.00, 523.25, 493.88, 0,
-    392.00, 392.00, 440.00, 392.00, 587.33, 523.25, 0
-  ];
+  audioEl.addEventListener('error', () => {
+    useFallbackSynth = true;
+  });
 
-  function playNote() {
-    if (!soundOn) return;
+  function playFallbackNote() {
+    if (!soundOn || !started || !useFallbackSynth) return;
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
 
@@ -136,11 +166,17 @@
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
     gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
-
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + 0.17);
+  }
+
+  function startAudio() {
+    if (!soundOn) return;
+    audioEl.play().catch(() => {
+      useFallbackSynth = true;
+    });
   }
 
   function createWindow(x, y) {
@@ -159,41 +195,50 @@
       </div>
     `;
 
-    // Clicking "X" spawns two more windows!
+    // Tapping X multiplies the window into two
     el.querySelector('.close-x').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (!soundOn) toggleSound(true);
-      createWindow(Math.random() * (window.innerWidth - 280), Math.random() * (window.innerHeight - 160));
-      createWindow(Math.random() * (window.innerWidth - 280), Math.random() * (window.innerHeight - 160));
+      createWindow();
+      createWindow();
     });
 
     document.body.appendChild(el);
 
     const winObj = {
       el,
-      x: x ?? Math.random() * Math.max(10, window.innerWidth - 290),
-      y: y ?? 60 + Math.random() * Math.max(10, window.innerHeight - 220),
-      vx: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 3),
-      vy: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 3)
+      x: x ?? Math.random() * Math.max(10, window.innerWidth - 280),
+      y: y ?? 65 + Math.random() * Math.max(10, window.innerHeight - 220),
+      vx: (Math.random() > 0.5 ? 1 : -1) * (3.5 + Math.random() * 3.5),
+      vy: (Math.random() > 0.5 ? 1 : -1) * (3.5 + Math.random() * 3.5)
     };
 
     windows.push(winObj);
     document.getElementById('counter').textContent = `Windows: ${windows.length}`;
   }
 
-  function toggleSound(forceState) {
-    soundOn = forceState !== undefined ? forceState : !soundOn;
-    document.getElementById('mute-btn').textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
-  }
+  // Unlock everything on first tap
+  overlay.addEventListener('click', () => {
+    started = true;
+    overlay.style.display = 'none';
+    startAudio();
+    createWindow();
+  });
 
-  // Flash colors and play notes every 220ms
+  // Auto-spawn a new window every 1.2 seconds once started
+  setInterval(() => {
+    if (started && autoSpawn) {
+      createWindow();
+    }
+  }, 1200);
+
+  // Flash colors every 220ms
   setInterval(() => {
     isInverted = !isInverted;
     windows.forEach(w => w.el.classList.toggle('inverted', isInverted));
-    playNote();
+    playFallbackNote();
   }, 220);
 
-  // Bounce animation loop
+  // Smooth bouncing animation loop
   function animate() {
     const maxW = window.innerWidth;
     const maxH = window.innerHeight;
@@ -205,7 +250,7 @@
 
       if (w.x <= 0) { w.x = 0; w.vx *= -1; }
       if (w.x + rect.width >= maxW) { w.x = maxW - rect.width; w.vx *= -1; }
-      if (w.y <= 52) { w.y = 52; w.vy *= -1; }
+      if (w.y <= 56) { w.y = 56; w.vy *= -1; }
       if (w.y + rect.height >= maxH) { w.y = maxH - rect.height; w.vy *= -1; }
 
       w.el.style.transform = `translate(${w.x}px, ${w.y}px)`;
@@ -214,19 +259,29 @@
     requestAnimationFrame(animate);
   }
 
-  // Button listeners
-  document.getElementById('spawn-btn').addEventListener('click', () => {
-    if (!soundOn) toggleSound(true);
-    createWindow();
+  // Control buttons
+  document.getElementById('auto-btn').addEventListener('click', (e) => {
+    autoSpawn = !autoSpawn;
+    e.target.textContent = autoSpawn ? 'Auto-Spawn: ON' : 'Auto-Spawn: OFF';
+    e.target.style.background = autoSpawn ? '#4cd964' : '#888';
   });
-  document.getElementById('mute-btn').addEventListener('click', () => toggleSound());
+
+  document.getElementById('mute-btn').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+    if (soundOn) {
+      startAudio();
+    } else {
+      audioEl.pause();
+    }
+  });
+
   document.getElementById('reset-btn').addEventListener('click', () => {
     windows.forEach(w => w.el.remove());
     windows.length = 0;
     createWindow();
   });
 
-  // Start with 1 bouncing window
   createWindow();
   animate();
 </script>
